@@ -43,7 +43,7 @@ public class ProjectInfoController {
                 List.of(
                         new CurrencyInfoResponse("LUM", "Luma"),
                         new CurrencyInfoResponse("ATHR", "Athenor"),
-                        new CurrencyInfoResponse("CSMR", "Cosmara")
+                        new CurrencyInfoResponse("VLN", "Velion")
                 ),
                 List.of(
                         "Registration and login through REST API",

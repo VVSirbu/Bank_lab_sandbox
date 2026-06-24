@@ -3,7 +3,7 @@ package com.example.fakebank.entity;
 public enum CurrencyCode {
     LUM("Luma"),
     ATHR("Athenor"),
-    CSMR("Cosmara");
+    VLN("Velion");
 
     private final String displayName;
 

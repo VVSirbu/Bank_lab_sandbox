@@ -64,7 +64,7 @@ Optional:
 
 ## 4. Deploy
 
-Push to `main`, or run the workflow manually from the GitHub Actions tab.
+Push to `master`, or run the workflow manually from the GitHub Actions tab.
 
 After deployment:
 

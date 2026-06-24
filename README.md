@@ -14,7 +14,7 @@ The project is intentionally simple now, but the architecture keeps controllers,
 | --- | --- |
 | LUM | Luma |
 | ATHR | Athenor |
-| CSMR | Cosmara |
+| VLN | Velion |
 
 ## Documentation
 

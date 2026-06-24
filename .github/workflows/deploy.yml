@@ -3,7 +3,7 @@ name: Deploy Lexora Bank
 on:
   push:
     branches:
-      - main
+      - master
   workflow_dispatch:
 
 jobs:
