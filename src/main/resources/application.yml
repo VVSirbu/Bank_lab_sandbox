@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: lexora-bank
+  datasource:
+    url: jdbc:h2:mem:fakebank;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  project:
+    name: Lexora Bank
+    short-description: Training REST API for a fictional bank with token authentication and three fictional currencies.
+    story: Lexora Bank is a fictional training bank where students practice real banking workflows without touching real money. The project keeps the domain simple enough for learning, while still showing accounts, balances, transfers, transaction history and token-based authentication.
+    version: 0.1.0
+  security:
+    jwt-secret: "change-this-demo-secret-to-a-long-random-value-before-production"
+    jwt-expiration-minutes: 120
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
