@@ -1,0 +1,15 @@
+services:
+  lexora-bank:
+    image: lexora-bank:latest
+    container_name: lexora-bank
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8585}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      APP_SECURITY_JWT_SECRET: ${APP_SECURITY_JWT_SECRET}
+    volumes:
+      - lexora-data:/data
+
+volumes:
+  lexora-data:
