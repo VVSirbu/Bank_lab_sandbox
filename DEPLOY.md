@@ -85,6 +85,20 @@ http://SERVER_IP:8585/swagger-ui.html
 http://SERVER_IP:8585/api/project-info
 ```
 
+## Fix H2 volume permissions
+
+If logs show `AccessDeniedException: /data/lexora-bank.trace.db`, the named Docker volume was created with the wrong ownership.
+
+For a fresh training deployment where data can be deleted:
+
+```bash
+cd /opt/lexora-bank
+docker compose down -v
+docker compose up -d
+```
+
+This removes the old H2 volume and recreates it with the permissions from the image.
+
 ## Domain and HTTPS later
 
 First point your domain `A` record to the server IP. After that, add a reverse proxy such as Caddy or Nginx in front of the app and issue HTTPS certificates.

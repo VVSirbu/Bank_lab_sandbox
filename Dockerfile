@@ -9,6 +9,7 @@ FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
+RUN mkdir -p /data && chown -R app:app /data
 COPY --from=build /workspace/target/*.jar app.jar
 
 USER app
