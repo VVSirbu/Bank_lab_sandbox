@@ -24,11 +24,19 @@ jobs:
       - name: Test
         run: mvn -B test
 
-      - name: Build Docker image
-        run: docker build -t lexora-bank:latest .
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
 
-      - name: Save Docker image
-        run: docker save lexora-bank:latest -o lexora-bank.tar
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image archive
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ secrets.DOCKER_PLATFORM || 'linux/arm64' }}
+          tags: lexora-bank:latest
+          outputs: type=docker,dest=lexora-bank.tar
 
       - name: Create deployment environment file
         run: |

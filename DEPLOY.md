@@ -61,6 +61,18 @@ Optional:
 | --- | --- |
 | `SSH_PORT` | `22` |
 | `APP_PORT` | `8585` |
+| `DOCKER_PLATFORM` | `linux/arm64` |
+
+Check server CPU architecture:
+
+```bash
+uname -m
+```
+
+Use:
+
+- `linux/arm64` for `aarch64` / ARM64 servers.
+- `linux/amd64` for `x86_64` servers.
 
 ## 4. Deploy
 
