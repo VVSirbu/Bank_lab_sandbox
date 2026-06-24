@@ -43,18 +43,18 @@ jobs:
       - name: Prepare SSH
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "${{ secrets.SSH_PORT || '22' }}" "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
 
       - name: Upload deployment files
         run: |
-          ssh -i ~/.ssh/deploy_key -p "${{ secrets.SSH_PORT || '22' }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" "mkdir -p /opt/lexora-bank"
-          scp -i ~/.ssh/deploy_key -P "${{ secrets.SSH_PORT || '22' }}" lexora-bank.tar docker-compose.yml .env.deploy "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/lexora-bank/"
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -p "${{ secrets.SSH_PORT || '22' }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" "mkdir -p /opt/lexora-bank"
+          scp -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -P "${{ secrets.SSH_PORT || '22' }}" lexora-bank.tar docker-compose.yml .env.deploy "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/lexora-bank/"
 
       - name: Deploy on server
         run: |
-          ssh -i ~/.ssh/deploy_key -p "${{ secrets.SSH_PORT || '22' }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" << 'EOF'
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -p "${{ secrets.SSH_PORT || '22' }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" << 'EOF'
             set -e
             cd /opt/lexora-bank
             mv .env.deploy .env
