@@ -54,7 +54,6 @@ Required:
 | `SSH_USER` | `root` or `deploy` |
 | `SSH_PRIVATE_KEY` | private SSH key for deploy |
 | `JWT_SECRET` | long random secret for JWT signing |
-| `DOMAIN` | `api.example.com` |
 
 Optional:
 
@@ -82,8 +81,8 @@ Push to `master`, or run the workflow manually from the GitHub Actions tab.
 After deployment:
 
 ```text
-https://DOMAIN/swagger-ui.html
-https://DOMAIN/api/project-info
+https://api.example.com/swagger-ui.html
+https://api.example.com/api/project-info
 ```
 
 The app is also bound to localhost on the server:
@@ -91,6 +90,8 @@ The app is also bound to localhost on the server:
 ```text
 http://localhost:8585/api/project-info
 ```
+
+Public HTTPS is handled by the server's existing nginx.
 
 ## Fix H2 volume permissions
 
@@ -106,9 +107,9 @@ docker compose up -d
 
 This removes the old H2 volume and recreates it with the permissions from the image.
 
-## Domain and HTTPS with Caddy
+## Domain and HTTPS with existing nginx
 
-The compose file includes Caddy. Caddy receives traffic on ports `80` and `443`, proxies it to `lexora-bank:8080`, and automatically issues HTTPS certificates.
+The server already uses nginx for other projects, so Lexora Bank should not bind public ports `80` and `443` directly. Docker Compose binds the app only to `127.0.0.1:8585`, and nginx proxies the public domain to that local port.
 
 1. Create a DNS `A` record:
 
@@ -124,7 +125,7 @@ api.example.com -> 123.123.123.123
 
 2. If your DNS provider also has an `AAAA` record, add it only when the server has IPv6 configured. A wrong `AAAA` record can break certificate issuing.
 
-3. Open ports on the server or Hetzner firewall:
+3. Make sure ports `80` and `443` are open on the server or Hetzner firewall:
 
 ```bash
 sudo ufw allow 80/tcp
@@ -133,19 +134,63 @@ sudo ufw allow 443/tcp
 
 If you use Hetzner Cloud Firewall, also allow inbound TCP `80` and `443` there.
 
-4. Add GitHub secret:
+4. Create nginx config:
 
-```text
-DOMAIN=api.example.com
+```bash
+sudo nano /etc/nginx/sites-available/lexora-bank
 ```
 
-5. Deploy from GitHub Actions.
+Use this config, replacing `api.example.com` with your real domain:
 
-6. Check:
+```nginx
+server {
+    listen 80;
+    server_name api.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:8585;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+The same template is available in `deploy/nginx-lexora-bank.conf`.
+
+5. Enable the site:
+
+```bash
+sudo ln -s /etc/nginx/sites-available/lexora-bank /etc/nginx/sites-enabled/lexora-bank
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+6. Install certbot and issue HTTPS certificate:
+
+```bash
+sudo apt update
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d api.example.com
+```
+
+7. Check:
+
+```bash
+curl -I https://api.example.com/swagger-ui.html
+```
+
+If nginx returns `502 Bad Gateway`, check that the app is running:
 
 ```bash
 cd /opt/lexora-bank
 docker compose ps
-docker compose logs --tail=100 caddy
-curl -I https://api.example.com/swagger-ui.html
+curl http://localhost:8585/api/project-info
+```
+If certbot cannot issue a certificate, check DNS:
+
+```bash
+dig +short api.example.com
 ```

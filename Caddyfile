@@ -1,4 +1,0 @@
-{$DOMAIN} {
-    encode gzip
-    reverse_proxy lexora-bank:8080
-}
