@@ -4,12 +4,30 @@ services:
     container_name: lexora-bank
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-8585}:8080"
+      - "127.0.0.1:${APP_PORT:-8585}:8080"
     environment:
       SPRING_PROFILES_ACTIVE: docker
       APP_SECURITY_JWT_SECRET: ${APP_SECURITY_JWT_SECRET}
     volumes:
       - lexora-data:/data
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: lexora-caddy
+    restart: unless-stopped
+    depends_on:
+      - lexora-bank
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
 volumes:
   lexora-data:
+  caddy-data:
+  caddy-config:

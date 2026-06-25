@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/**",
+                                "/api/currencies",
                                 "/api/project-info",
                                 "/h2-console/**",
                                 "/swagger-ui.html",

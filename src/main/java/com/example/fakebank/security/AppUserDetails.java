@@ -19,6 +19,10 @@ public class AppUserDetails implements UserDetails {
         return user.getId();
     }
 
+    public String getRole() {
+        return user.getRole().name();
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));

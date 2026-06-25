@@ -51,6 +51,7 @@ public class ProjectInfoController {
                         "Account creation and account list",
                         "Deposit and withdrawal operations",
                         "Transfers between accounts in the same currency",
+                        "Card issuing, blocking and training card payments",
                         "Balance and transaction history"
                 ),
                 "/swagger-ui.html"
