@@ -43,10 +43,16 @@ jobs:
           cat > .env.deploy << EOF
           APP_PORT=${APP_PORT}
           APP_SECURITY_JWT_SECRET=${JWT_SECRET}
+          POSTGRES_DB=${POSTGRES_DB}
+          POSTGRES_USER=${POSTGRES_USER}
+          POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
           EOF
         env:
           APP_PORT: ${{ secrets.APP_PORT || '8585' }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB || 'lexora_bank' }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER || 'lexora' }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
 
       - name: Prepare SSH
         run: |

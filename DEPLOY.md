@@ -54,6 +54,7 @@ Required:
 | `SSH_USER` | `root` or `deploy` |
 | `SSH_PRIVATE_KEY` | private SSH key for deploy |
 | `JWT_SECRET` | long random secret for JWT signing |
+| `POSTGRES_PASSWORD` | strong password for PostgreSQL |
 
 Optional:
 
@@ -61,6 +62,8 @@ Optional:
 | --- | --- |
 | `SSH_PORT` | `22` |
 | `APP_PORT` | `8585` |
+| `POSTGRES_DB` | `lexora_bank` |
+| `POSTGRES_USER` | `lexora` |
 | `DOCKER_PLATFORM` | `linux/arm64` |
 
 Check server CPU architecture:
@@ -93,19 +96,26 @@ http://localhost:8585/api/project-info
 
 Public HTTPS is handled by the server's existing nginx.
 
-## Fix H2 volume permissions
+## PostgreSQL data
 
-If logs show `AccessDeniedException: /data/lexora-bank.trace.db`, the named Docker volume was created with the wrong ownership.
+Docker Compose runs PostgreSQL in a separate container and stores data in the `postgres-data` named volume.
 
-For a fresh training deployment where data can be deleted:
+Do not use this command unless you intentionally want to delete database data:
 
 ```bash
 cd /opt/lexora-bank
 docker compose down -v
+```
+
+Use this for ordinary restarts:
+
+```bash
+cd /opt/lexora-bank
+docker compose down
 docker compose up -d
 ```
 
-This removes the old H2 volume and recreates it with the permissions from the image.
+If you are upgrading from the old H2 setup, data is not migrated automatically. PostgreSQL will start with a fresh database unless you export and import data manually.
 
 ## Domain and HTTPS with existing nginx
 

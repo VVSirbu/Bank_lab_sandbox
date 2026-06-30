@@ -1,15 +1,35 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lexora-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lexora_bank}
+      POSTGRES_USER: ${POSTGRES_USER:-lexora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lexora} -d ${POSTGRES_DB:-lexora_bank}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   lexora-bank:
     image: lexora-bank:latest
     container_name: lexora-bank
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "127.0.0.1:${APP_PORT:-8585}:8080"
     environment:
       SPRING_PROFILES_ACTIVE: docker
       APP_SECURITY_JWT_SECRET: ${APP_SECURITY_JWT_SECRET}
-    volumes:
-      - lexora-data:/data
+      POSTGRES_DB: ${POSTGRES_DB:-lexora_bank}
+      POSTGRES_USER: ${POSTGRES_USER:-lexora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
 volumes:
-  lexora-data:
+  postgres-data:

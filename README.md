@@ -38,13 +38,24 @@ GET /api/project-info
 
 ## Run
 
+Start PostgreSQL first. For local development you can use Docker:
+
+```bash
+docker run --name lexora-postgres \
+  -e POSTGRES_DB=lexora_bank \
+  -e POSTGRES_USER=lexora \
+  -e POSTGRES_PASSWORD=lexora \
+  -p 5432:5432 \
+  -d postgres:16-alpine
+```
+
+Then run the app:
+
 ```bash
 mvn spring-boot:run
 ```
 
-H2 console: `http://localhost:8080/h2-console`
-
-JDBC URL: `jdbc:h2:mem:fakebank`
+Default local JDBC URL: `jdbc:postgresql://localhost:5432/lexora_bank`
 
 ## API flow
 
@@ -136,10 +147,8 @@ After that, API responses return only a masked number such as `**** **** **** 12
 
 The database stores a SHA-256 hash of the card number and the last four digits, not the full card number.
 
-## Database migration later
+## Database
 
-The project uses Spring Data JPA and H2 in PostgreSQL compatibility mode. To migrate later:
+The project uses PostgreSQL. In Docker Compose, PostgreSQL data is stored in the `postgres-data` named volume.
 
-1. Add a PostgreSQL or MySQL JDBC driver dependency.
-2. Change `spring.datasource.*` in `application.yml`.
-3. Replace `ddl-auto: update` with proper migrations using Flyway or Liquibase.
+The app still uses `ddl-auto: update` for the training stage. A later production-like step should replace it with Flyway or Liquibase migrations.
